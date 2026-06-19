@@ -57,6 +57,7 @@
 #include "core/inc/amd_memory_region.h"
 #include "core/inc/default_signal.h"
 #include "core/inc/exceptions.h"
+#include "core/inc/amd_aql_queue.h"
 #include "core/inc/intercept_queue.h"
 #include "core/inc/interrupt_signal.h"
 #include "core/inc/ipc_signal.h"
@@ -1816,6 +1817,26 @@ hsa_status_t HSA_API hsa_amd_queue_get_info(hsa_queue_t* _queue,
   IS_VALID(queue);
 
   return queue->GetInfo(attribute, value);
+  CATCH;
+}
+
+hsa_status_t HSA_API hsa_amd_queue_set_info(hsa_queue_t* _queue,
+                                            hsa_queue_info_attribute_t attribute, void* value) {
+  TRY;
+  IS_OPEN();
+
+  core::Queue* base_queue = core::Queue::Convert(_queue);
+  IS_VALID(base_queue);
+  if (!AMD::AqlQueue::IsType(base_queue)) return HSA_STATUS_ERROR_INVALID_ARGUMENT;
+  AMD::AqlQueue* queue = static_cast<AMD::AqlQueue*>(base_queue);
+
+  switch (attribute) {
+    case HSA_AMD_QUEUE_INFO_SKIP_GPU_COREDUMP:
+      queue->SetSkipGpuCoredump(*static_cast<bool*>(value));
+      return HSA_STATUS_SUCCESS;
+    default:
+      return HSA_STATUS_ERROR_INVALID_ARGUMENT;
+  }
   CATCH;
 }
 

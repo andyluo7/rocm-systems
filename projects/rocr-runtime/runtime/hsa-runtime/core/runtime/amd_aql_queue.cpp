@@ -562,6 +562,9 @@ hsa_status_t AqlQueue::GetInfo(hsa_queue_info_attribute_t attribute, void* value
     case HSA_AMD_QUEUE_INFO_VM_FAULT_REASON:
       *reinterpret_cast<uint32_t*>(value) = vm_fault_reason_;
       break;
+    case HSA_AMD_QUEUE_INFO_SKIP_GPU_COREDUMP:
+      *static_cast<bool*>(value) = skip_gpu_coredump_;
+      break;
     default:
       return HSA_STATUS_ERROR_INVALID_ARGUMENT;
   }
@@ -1459,7 +1462,9 @@ bool AqlQueue::ExceptionHandler(hsa_signal_value_t error_code, void* arg) {
                 !(queue->agent_->supported_isas()[0]->GetMajorVersion() == 11
                   && queue->agent_->supported_isas()[0]->GetMinorVersion() < 5)) {
 
-    if (pcs::PcsRuntime::instance()->SessionsActive())
+    if (queue->SkipGpuCoredump())
+      fprintf(stderr, "GPU core dump skipped (HSA_AMD_QUEUE_INFO_SKIP_GPU_COREDUMP set)\n");
+    else if (pcs::PcsRuntime::instance()->SessionsActive())
       fprintf(stderr, "GPU core dump skipped because PC Sampling active\n");
     else if (amd::coredump::dump_gpu_core())
       fprintf(stderr, "GPU core dump failed\n");

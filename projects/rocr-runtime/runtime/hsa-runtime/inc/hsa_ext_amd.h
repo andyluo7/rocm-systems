@@ -77,9 +77,10 @@
  * - 1.23 - hsa_amd_agent_info_t: HSA_AMD_AGENT_INFO_MAX_DATA_PREFETCH_REGIONS
  * - 1.24 - hsa_amd_external_semaphore_handle_open/hsa_amd_external_semaphore_handle_close
  * - 1.25 - hsa_amd_vmem_export_fabric_handle, hsa_amd_vmem_import_fabric_handle
+ * - 1.26 - hsa_amd_queue_set_info: set per-queue properties (SKIP_GPU_COREDUMP)
  */
 #define HSA_AMD_INTERFACE_VERSION_MAJOR 1
-#define HSA_AMD_INTERFACE_VERSION_MINOR 25
+#define HSA_AMD_INTERFACE_VERSION_MINOR 26
 
 #ifdef __cplusplus
 extern "C" {
@@ -4493,9 +4494,20 @@ typedef enum {
    * is true.  The type of this attribute is uint32_t.
    */
   HSA_AMD_QUEUE_INFO_VM_FAULT_REASON,
+  /*
+   * When set to true, suppresses the GPU core dump that ROCr would otherwise
+   * generate on a GPU hardware exception (illegal instruction, aperture
+   * violation, device-side assert). Use this when the caller intends to
+   * recover from the exception rather than abort, making a GPU-only core dump
+   * unnecessary. The type of this attribute is bool.
+   */
+  HSA_AMD_QUEUE_INFO_SKIP_GPU_COREDUMP,
 } hsa_queue_info_attribute_t;
 
 hsa_status_t hsa_amd_queue_get_info(hsa_queue_t* queue, hsa_queue_info_attribute_t attribute,
+                                    void* value);
+
+hsa_status_t hsa_amd_queue_set_info(hsa_queue_t* queue, hsa_queue_info_attribute_t attribute,
                                     void* value);
 
 typedef struct hsa_amd_ais_file_handle_s {

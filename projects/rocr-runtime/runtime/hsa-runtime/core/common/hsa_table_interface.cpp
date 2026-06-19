@@ -1354,6 +1354,11 @@ hsa_status_t HSA_API hsa_amd_queue_get_info(hsa_queue_t* queue,
   return amdExtTable->hsa_amd_queue_get_info_fn(queue, attribute, value);
 }
 
+hsa_status_t HSA_API hsa_amd_queue_set_info(hsa_queue_t* queue,
+                                            hsa_queue_info_attribute_t attribute, void* value) {
+  return amdExtTable->hsa_amd_queue_set_info_fn(queue, attribute, value);
+}
+
 hsa_status_t HSA_API hsa_amd_enable_logging(uint8_t* flags, void* file) {
   return amdExtTable->hsa_amd_enable_logging_fn(flags, file);
 }

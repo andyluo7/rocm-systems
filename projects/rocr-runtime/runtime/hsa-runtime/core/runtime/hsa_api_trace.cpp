@@ -87,7 +87,7 @@ void HsaApiTable::Init() {
   // they can add preprocessor macros on the new functions
 
   constexpr size_t expected_core_api_table_size = 1016;
-  constexpr size_t expected_amd_ext_table_size = 704;
+  constexpr size_t expected_amd_ext_table_size = 712;
   constexpr size_t expected_image_ext_table_size = 128;
   constexpr size_t expected_finalizer_ext_table_size = 64;
   constexpr size_t expected_tools_table_size = 64;
@@ -473,6 +473,7 @@ void HsaApiTable::UpdateAmdExts() {
       AMD::hsa_amd_vmem_get_alloc_properties_from_handle;
   amd_ext_api.hsa_amd_agent_set_async_scratch_limit_fn = AMD::hsa_amd_agent_set_async_scratch_limit;
   amd_ext_api.hsa_amd_queue_get_info_fn = AMD::hsa_amd_queue_get_info;
+  amd_ext_api.hsa_amd_queue_set_info_fn = AMD::hsa_amd_queue_set_info;
   amd_ext_api.hsa_amd_enable_logging_fn = AMD::hsa_amd_enable_logging;
   amd_ext_api.hsa_amd_ais_file_write_fn = AMD::hsa_amd_ais_file_write;
   amd_ext_api.hsa_amd_ais_file_read_fn = AMD::hsa_amd_ais_file_read;

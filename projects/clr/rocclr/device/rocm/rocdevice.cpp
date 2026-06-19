@@ -3290,6 +3290,14 @@ hsa_queue_t* Device::acquireQueue(uint32_t queue_size_hint, bool coop_queue,
 
   Hsa::profiling_set_profiler_enabled(queue, 1);
 
+  // When HIP_SKIP_ABORT_ON_GPU_ERROR is set, the caller intends to recover from
+  // GPU hardware exceptions rather than abort. A GPU-only core dump without a
+  // paired CPU core dump adds no value for AMD, so suppress it.
+  if (HIP_SKIP_ABORT_ON_GPU_ERROR) {
+    bool skip = true;
+    hsa_amd_queue_set_info(queue, HSA_AMD_QUEUE_INFO_SKIP_GPU_COREDUMP, &skip);
+  }
+
   // Query metadata prefetch version once from the first queue created on this device.
   // The version is identical for all queues.
   if (!metadata_version_queried_) {

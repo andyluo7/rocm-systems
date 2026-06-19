@@ -104,6 +104,12 @@ class AqlQueue : public core::Queue, private core::LocalSignal, public core::Doo
     vm_fault_reason_ = reason;
   }
 
+  /// @brief Returns true if GPU coredump should be skipped on exception.
+  bool SkipGpuCoredump() const { return skip_gpu_coredump_; }
+
+  /// @brief Set whether to skip GPU coredump on exception.
+  void SetSkipGpuCoredump(bool skip) { skip_gpu_coredump_ = skip; }
+
   /// @brief Atomically reads the Read index of with Acquire semantics
   ///
   /// @return uint64_t Value of read index
@@ -364,6 +370,11 @@ class AqlQueue : public core::Queue, private core::LocalSignal, public core::Doo
   std::atomic<bool> vm_faulted_{false};
   uint64_t          vm_fault_address_{0};
   uint32_t          vm_fault_reason_{0};
+
+  // When true, suppress the GPU core dump that ROCr generates on a GPU
+  // hardware exception. Set via hsa_amd_queue_set_info() by callers that
+  // intend to recover from the exception (e.g. HIP_SKIP_ABORT_ON_GPU_ERROR).
+  bool skip_gpu_coredump_{false};
 
   // CU mask lock
   std::mutex mask_lock_;
